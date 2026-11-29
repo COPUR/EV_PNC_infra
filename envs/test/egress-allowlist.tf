@@ -1,0 +1,1 @@
+resource "terraform_data" "hub_egress_and_csr" { input = { env = "test", static_egress_ref = var.static_egress_ip_ref, hubject_profile = "hubject-qa", csrs = ["cn=emsp-test.hubject.evpnc.internal", "cn=emsp-test.gireve.evpnc.internal", "cn=emsp-test.echx.evpnc.internal"] } }

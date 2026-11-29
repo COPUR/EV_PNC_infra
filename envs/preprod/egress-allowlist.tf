@@ -1,0 +1,1 @@
+resource "terraform_data" "hub_egress_and_csr" { input = { env = "preprod", static_egress_ref = var.static_egress_ip_ref, hubject_profile = "hubject-qa", csrs = ["cn=emsp-preprod.hubject.evpnc.internal", "cn=emsp-preprod.gireve.evpnc.internal", "cn=emsp-preprod.echx.evpnc.internal"] } }

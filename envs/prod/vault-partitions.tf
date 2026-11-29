@@ -1,0 +1,1 @@
+locals { vault_partitions = { hub_mtls = "vault://hsm-tr/partitions/ev-pnc-prod-hub-mtls", oauth_oidc = "vault://hsm-tr/partitions/ev-pnc-prod-oauth-oidc", psp_secret = "vault://hsm-tr/partitions/ev-pnc-prod-psp" } }

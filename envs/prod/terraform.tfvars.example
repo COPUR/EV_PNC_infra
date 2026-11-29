@@ -1,0 +1,4 @@
+primary_region = "tr-istanbul-1"
+standby_region = "tr-ankara-1"
+static_egress_ip_ref = "ssm:///ev-pnc/prod/network/nat-egress-allocation-id"
+gateway_allowed_cidrs = ["10.50.0.0/16"]
