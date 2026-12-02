@@ -4,6 +4,6 @@ Platform environments (`dev`, `test`, `preprod`, `prod`) implementing the `ADR-0
 
 ## Verification
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 tools/validate_platform_infra.py
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+go vet ./... && go test -race -v ./...
+go run ./cmd/infra-check
 ```
