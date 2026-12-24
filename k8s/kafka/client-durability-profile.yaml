@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka-client-durability-profile
+  namespace: kafka
+data:
+  producer.properties: |
+    acks=all
+    enable.idempotence=true
+    max.in.flight.requests.per.connection=5
+    retries=2147483647
+    delivery.timeout.ms=120000
+  consumer.properties: |
+    group.protocol=consumer
+    group.instance.id=${POD_NAME}
+    enable.auto.commit=false
+    isolation.level=read_committed
