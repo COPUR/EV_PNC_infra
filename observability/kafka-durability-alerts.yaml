@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kafka-durability-alerts
+  namespace: kafka
+spec:
+  groups:
+    - name: kafka-kraft-durability
+      rules:
+        - alert: KafkaUnderReplicatedPartitions
+          expr: sum(kafka_server_replicamanager_underreplicatedpartitions) > 0
+          for: 30s
+          labels:
+            severity: critical
+            family: PLT
+          annotations:
+            summary: "Kafka has under-replicated partitions (URP > 0)"
+            description: "ISR shrunk below replication factor 3; verify broker health and recovery."
+        - alert: KafkaOfflinePartitions
+          expr: sum(kafka_controller_kafkacontroller_offlinepartitionscount) > 0
+          for: 15s
+          labels:
+            severity: critical
+            family: PLT
+          annotations:
+            summary: "Kafka has offline partitions"

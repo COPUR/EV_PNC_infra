@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/netip"
 	"os"
 	"path/filepath"
 	"testing"
@@ -27,4 +28,40 @@ func TestRejectsWildcardAndPublicIP(t *testing.T) {
 	if len(errs) == 0 {
 		t.Fatalf("expected error on 0.0.0.0/0")
 	}
+}
+
+func TestIsAllowedIPAllBranches(t *testing.T) {
+	cases := []struct {
+		ip   string
+		want bool
+	}{
+		{"10.0.0.1", true},
+		{"127.0.0.1", true},
+		{"172.16.0.1", true},
+		{"192.168.1.1", true},
+		{"169.254.1.1", true},
+		{"8.8.8.8", false},
+		{"::1", true},
+	}
+	for _, tc := range cases {
+		addr := netip.MustParseAddr(tc.ip)
+		if got := isAllowedIP(addr); got != tc.want {
+			t.Fatalf("isAllowedIP(%s) = %v, want %v", tc.ip, got, tc.want)
+		}
+	}
+}
+
+func TestValidateMissingEnvDirAndMain(t *testing.T) {
+	if errs := validate(t.TempDir()); len(errs) == 0 {
+		t.Fatalf("expected errors for empty root")
+	}
+	orig, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("getwd: %v", err)
+	}
+	defer func() { _ = os.Chdir(orig) }()
+	if err := os.Chdir(filepath.Join(orig, "..", "..")); err != nil {
+		t.Fatalf("chdir: %v", err)
+	}
+	main()
 }
