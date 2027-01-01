@@ -1,0 +1,40 @@
+{
+  "schema_version": "pilot-prod.v1",
+  "card_id": "PLT-46",
+  "backlog_code": "P4-02",
+  "use_case_id": "UC-PLT-57",
+  "feature_set_id": "PLT-FS-06",
+  "feature_id": "PLT-F79",
+  "workflow_id": "/plt/pilot-prod-environment/evpnc-platform-infra/mvp-1/prod-cluster-oncall-runbook/v01/provision-pilot-prod",
+  "environment": "prod",
+  "cluster": {
+    "primary_name": "ev-pnc-prod-tr-ist",
+    "standby_name": "ev-pnc-prod-tr-ank",
+    "primary_region": "tr-istanbul-1",
+    "standby_region": "tr-ankara-1",
+    "namespace": "ev-pnc-prod",
+    "vpc_cidr": "10.40.0.0/16",
+    "dedicated_account_boundary": true
+  },
+  "data_services": {
+    "postgres_instance": "ev-pnc-pg-prod",
+    "valkey_cluster": "ev-pnc-valkey-prod",
+    "edge_gateway": "ev-pnc-edge-gw-prod"
+  },
+  "secret_partitions": {
+    "hub_mtls": "vault://hsm-tr/partitions/ev-pnc-prod-hub-mtls",
+    "oauth_oidc": "vault://hsm-tr/partitions/ev-pnc-prod-oauth-oidc",
+    "psp_secret": "vault://hsm-tr/partitions/ev-pnc-prod-psp",
+    "consent": "vault://hsm-tr/partitions/ev-pnc-prod-consent"
+  },
+  "backup_policy": {
+    "pitr_enabled": true,
+    "wal_archiving": true,
+    "encrypted": true,
+    "rpo_minutes": 15,
+    "rto_minutes": 60,
+    "worm_retention_months": 13,
+    "snapshot_schedule_cron": "0 */6 * * *",
+    "cross_region_replication": true
+  }
+}
