@@ -1,0 +1,62 @@
+{
+  "realm": "ev-pnc-drivers",
+  "displayName": "EV PnC Drivers OIDC Realm",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "defaultSignatureAlgorithm": "RS256",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "ev-driver",
+        "description": "Authenticated retail EV driver authorized for charger map and Plug&Charge sessions"
+      },
+      {
+        "name": "fleet-driver",
+        "description": "Authenticated commercial fleet driver authorized for charger map and roaming sessions"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "driver-mobile-app",
+      "name": "EV PnC Driver Mobile App",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "evpnc://auth/callback"
+      ],
+      "webOrigins": [
+        "+"
+      ]
+    },
+    {
+      "clientId": "charger-map-bff",
+      "name": "EV PnC Charger Map BFF",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "https://app.evpnc.local/auth/callback"
+      ],
+      "webOrigins": [
+        "https://app.evpnc.local"
+      ]
+    }
+  ]
+}
