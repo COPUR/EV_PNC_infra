@@ -1,0 +1,18 @@
+service:
+  name: ev-pnc-platform-dev
+  env: dev
+  region: tr-istanbul-1
+  standbyRegion: tr-ankara-1
+  port: 8080
+
+replicaCount: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 75
+
+pdb:
+  enabled: true
+  minAvailable: 1

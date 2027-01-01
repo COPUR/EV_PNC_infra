@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ev-pnc-app-of-apps
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: ev-pnc-platform
+    topology.kubernetes.io/region: tr-istanbul-1
+  annotations:
+    ev-pnc.io/workflow-pattern: /plt/turkey-k8s-base/evpnc-platform-infra/mvp-1/k8s-terraform-argocd/v01/provision
+spec:
+  project: ev-pnc-platform
+  source:
+    repoURL: https://github.com/COPUR/EV_PNC_infra.git
+    targetRevision: main
+    path: argocd/apps/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

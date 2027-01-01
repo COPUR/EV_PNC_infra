@@ -1,4 +1,6 @@
-primary_region = "tr-istanbul-1"
-standby_region = "tr-ankara-1"
-static_egress_ip_ref = "ssm:///ev-pnc/test/network/nat-egress-allocation-id"
-gateway_allowed_cidrs = ["10.50.0.0/16"]
+primary_region        = "tr-istanbul-1"
+standby_region        = "tr-ankara-1"
+vpc_cidr              = "10.51.0.0/16"
+kubernetes_version    = "1.31"
+static_egress_ip_ref  = "ssm:///ev-pnc/test/network/nat-egress-allocation-id"
+gateway_allowed_cidrs = ["10.51.0.0/16"]
