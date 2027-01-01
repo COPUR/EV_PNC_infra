@@ -1,0 +1,10 @@
+apiVersion: v2
+name: ev-pnc-service-template
+description: Golden-path Helm application chart template for EV_PNC Turkey-region services consuming the ev-pnc-common library chart from EV_PNC_infra-modules.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: ev-pnc-common
+    version: "0.1.0"
+    repository: "https://github.com/COPUR/EV_PNC_infra-modules"

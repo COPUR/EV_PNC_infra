@@ -1,1 +1,5 @@
 output "platform_namespace" { value = module.platform_namespace.namespace_name }
+output "cluster_name" { value = local.test_cluster.cluster_name }
+output "vpc_cidr" { value = local.test_network.vpc_cidr }
+output "primary_region" { value = var.primary_region }
+output "standby_region" { value = var.standby_region }

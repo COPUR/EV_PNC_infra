@@ -2,3 +2,60 @@ apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: ev-pnc-platform-services
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: ev-pnc-platform
+    topology.kubernetes.io/region: tr-istanbul-1
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: https://kubernetes.default.svc
+            namespace: ev-pnc-dev
+            region: tr-istanbul-1
+            standbyRegion: tr-ankara-1
+            valuesFile: values-dev.yaml
+          - env: test
+            cluster: https://kubernetes.default.svc
+            namespace: ev-pnc-test
+            region: tr-istanbul-1
+            standbyRegion: tr-ankara-1
+            valuesFile: values.yaml
+          - env: preprod
+            cluster: https://kubernetes.default.svc
+            namespace: ev-pnc-preprod
+            region: tr-istanbul-1
+            standbyRegion: tr-ankara-1
+            valuesFile: values.yaml
+          - env: prod
+            cluster: https://kubernetes.default.svc
+            namespace: ev-pnc-prod
+            region: tr-istanbul-1
+            standbyRegion: tr-ankara-1
+            valuesFile: values.yaml
+  template:
+    metadata:
+      name: "ev-pnc-platform-{{env}}"
+      labels:
+        ev-pnc.io/env: "{{env}}"
+        topology.kubernetes.io/region: "{{region}}"
+    spec:
+      project: ev-pnc-platform
+      source:
+        repoURL: https://github.com/COPUR/EV_PNC_infra.git
+        targetRevision: main
+        path: charts/ev-pnc-service-template
+        helm:
+          valueFiles:
+            - values.yaml
+            - "{{valuesFile}}"
+      destination:
+        server: "{{cluster}}"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

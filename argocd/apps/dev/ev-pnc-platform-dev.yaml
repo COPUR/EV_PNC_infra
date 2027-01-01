@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ev-pnc-platform-dev
+  namespace: argocd
+  labels:
+    ev-pnc.io/env: dev
+    topology.kubernetes.io/region: tr-istanbul-1
+spec:
+  project: ev-pnc-platform
+  source:
+    repoURL: https://github.com/COPUR/EV_PNC_infra.git
+    targetRevision: main
+    path: charts/ev-pnc-service-template
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ev-pnc-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
