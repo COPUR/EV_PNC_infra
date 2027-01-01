@@ -1,0 +1,35 @@
+{
+  "workflow_id": "/plt/api-gateway-oidc/evpnc-platform-infra/mvp-1/keycloak-jwt-rate-limits/v01/enforce-gateway-policy",
+  "realm": "ev-pnc-drivers",
+  "issuer": "https://auth.evpnc.local/realms/ev-pnc-drivers",
+  "audience": "ev-pnc-api-gateway",
+  "allowed_algorithms": [
+    "RS256"
+  ],
+  "default_rate_limit": {
+    "requests_per_minute": 60,
+    "burst": 10
+  },
+  "rate_limits": {
+    "driver-mobile-app": {
+      "requests_per_minute": 120,
+      "burst": 20
+    },
+    "charger-map-bff": {
+      "requests_per_minute": 300,
+      "burst": 50
+    }
+  },
+  "bff_routes": [
+    {
+      "path": "/bff/v1/chargers/map",
+      "upstream_service": "charger-map-bff",
+      "require_jwt": true,
+      "required_roles": [
+        "ev-driver",
+        "fleet-driver"
+      ],
+      "max_radius_km": 200
+    }
+  ]
+}

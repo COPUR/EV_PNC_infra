@@ -231,4 +231,53 @@ func TestGatewayJWTValidationPerClientRateLimitsAndChargerMapBFF(t *testing.T) {
 	if recRefill.Code != http.StatusOK {
 		t.Fatalf("expected 200 after token bucket refill, got %d", recRefill.Code)
 	}
+
+	// Default rate limit fallback for unknown client + array aud claim
+	arrClaims := driverClaims("partner-app", []string{"ev-driver"}, now.Add(5*time.Minute))
+	arrClaims["aud"] = []string{"other-aud", policy.Audience}
+	arrTok := mustSignRS256(t, priv, "kid-1", arrClaims)
+	reqArr := httptest.NewRequest(http.MethodGet, "/bff/v1/chargers/map?lat=40.735&lon=31.606&radius_km=25", nil)
+	reqArr.Header.Set("Authorization", "Bearer "+arrTok)
+	recArr := httptest.NewRecorder()
+	h.ServeHTTP(recArr, reqArr)
+	if recArr.Code != http.StatusOK {
+		t.Fatalf("expected 200 for array aud & default rate limit, got %d", recArr.Code)
+	}
+
+	// Additional JWT, query, and constructor fail-closed branches
+	badTokens := []string{
+		"not-a-jwt",
+		"!!!.!!!.!!!",
+		mustSignRS256(t, priv, "unknown-kid", driverClaims("driver-mobile-app", []string{"ev-driver"}, now.Add(5*time.Minute))),
+		validMobileTok[:len(validMobileTok)-4] + "AAAA",
+		mustSignRS256(t, priv, "kid-1", map[string]any{"iss": "wrong", "aud": policy.Audience, "sub": "s", "azp": "c", "exp": now.Add(time.Hour).Unix()}),
+		mustSignRS256(t, priv, "kid-1", map[string]any{"iss": policy.Issuer, "aud": "wrong", "sub": "s", "azp": "c", "exp": now.Add(time.Hour).Unix()}),
+		mustSignRS256(t, priv, "kid-1", map[string]any{"iss": policy.Issuer, "aud": policy.Audience, "sub": "s", "azp": "c", "exp": now.Add(time.Hour).Unix(), "nbf": now.Add(time.Minute).Unix()}),
+		mustSignRS256(t, priv, "kid-1", map[string]any{"iss": policy.Issuer, "aud": policy.Audience, "sub": "", "azp": "", "exp": now.Add(time.Hour).Unix()}),
+	}
+	for _, tok := range badTokens {
+		if _, err := VerifyJWT(tok, policy, map[string]*rsa.PublicKey{"kid-1": &priv.PublicKey}, now); err == nil {
+			t.Fatalf("expected VerifyJWT error for %q", tok)
+		}
+	}
+
+	for _, badQuery := range []string{"?lat=999&lon=31&radius_km=10", "?lat=40&lon=999&radius_km=10"} {
+		req := httptest.NewRequest(http.MethodGet, "/bff/v1/chargers/map"+badQuery, nil)
+		req.Header.Set("Authorization", "Bearer "+validMobileTok)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 for %s, got %d", badQuery, rec.Code)
+		}
+	}
+
+	if _, err := NewGatewayHandler(policy, nil, nil, nil); err == nil {
+		t.Fatalf("expected error for nil upstream")
+	}
+	if _, err := LoadKeycloakRealm(filepath.Join(t.TempDir(), "missing.json")); err == nil {
+		t.Fatalf("expected error for missing realm file")
+	}
+	if _, err := LoadGatewayPolicy(filepath.Join(t.TempDir(), "missing.json")); err == nil {
+		t.Fatalf("expected error for missing policy file")
+	}
 }
