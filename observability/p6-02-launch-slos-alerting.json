@@ -1,0 +1,115 @@
+{
+  "schema_version": "p6-02-launch-slos.v1",
+  "card_id": "PLT-53",
+  "backlog_code": "P6-02",
+  "use_case_id": "UC-PLT-35",
+  "feature_set_id": "PLT-FS-06",
+  "feature_id": "PLT-F86",
+  "workflow_id": "/plt/observability-baseline/evpnc-platform-infra/mvp-1/launch-slos-alerting/v01/verify-launch-slos",
+  "window_days": 30,
+  "receivers": {
+    "oncall-pager": {
+      "role": "PLT / ROA / PAY On-Call Duty Engineer",
+      "channel": "pager-and-incident-bridge",
+      "pages_on_call": true
+    },
+    "oncall-ticket": {
+      "role": "PLT / ROA / PAY On-Call Duty Queue",
+      "channel": "oncall-triage-queue",
+      "pages_on_call": false
+    }
+  },
+  "slos": [
+    {
+      "id": "session_start_success",
+      "service": "ocpi-emsp",
+      "indicator": "ratio_of_accepted_session_starts",
+      "target_pct": 99.0,
+      "window_days": 30
+    },
+    {
+      "id": "auth_latency_p99",
+      "service": "hub-gateway",
+      "indicator": "fraction_of_auth_requests_under_latency_threshold",
+      "target_pct": 99.5,
+      "latency_threshold_ms": 150,
+      "window_days": 30
+    },
+    {
+      "id": "payment_success",
+      "service": "payments-service",
+      "indicator": "ratio_of_successful_preauth_and_captures",
+      "target_pct": 99.5,
+      "window_days": 30
+    }
+  ],
+  "alerts": [
+    {
+      "name": "EVPnCSessionStartFastBurn",
+      "slo_id": "session_start_success",
+      "severity": "critical",
+      "burn_rate_threshold": 14.4,
+      "short_window": "5m",
+      "long_window": "1h",
+      "receiver": "oncall-pager",
+      "runbook": "runbooks/pilot-prod-oncall.md#2-failed-charging-starts-triage--recovery"
+    },
+    {
+      "name": "EVPnCSessionStartSlowBurn",
+      "slo_id": "session_start_success",
+      "severity": "warning",
+      "burn_rate_threshold": 3.0,
+      "short_window": "1h",
+      "long_window": "6h",
+      "receiver": "oncall-ticket",
+      "runbook": "runbooks/pilot-prod-oncall.md#2-failed-charging-starts-triage--recovery"
+    },
+    {
+      "name": "EVPnCAuthLatencyFastBurn",
+      "slo_id": "auth_latency_p99",
+      "severity": "critical",
+      "burn_rate_threshold": 14.4,
+      "short_window": "5m",
+      "long_window": "1h",
+      "receiver": "oncall-pager",
+      "runbook": "runbooks/p6-02-error-budget-policy.md"
+    },
+    {
+      "name": "EVPnCAuthLatencySlowBurn",
+      "slo_id": "auth_latency_p99",
+      "severity": "warning",
+      "burn_rate_threshold": 3.0,
+      "short_window": "1h",
+      "long_window": "6h",
+      "receiver": "oncall-ticket",
+      "runbook": "runbooks/p6-02-error-budget-policy.md"
+    },
+    {
+      "name": "EVPnCPaymentSuccessFastBurn",
+      "slo_id": "payment_success",
+      "severity": "critical",
+      "burn_rate_threshold": 14.4,
+      "short_window": "5m",
+      "long_window": "1h",
+      "receiver": "oncall-pager",
+      "runbook": "runbooks/pilot-prod-oncall.md#3-payment-failures-triage--recovery"
+    },
+    {
+      "name": "EVPnCPaymentSuccessSlowBurn",
+      "slo_id": "payment_success",
+      "severity": "warning",
+      "burn_rate_threshold": 3.0,
+      "short_window": "1h",
+      "long_window": "6h",
+      "receiver": "oncall-ticket",
+      "runbook": "runbooks/pilot-prod-oncall.md#3-payment-failures-triage--recovery"
+    }
+  ],
+  "error_budget_policy": {
+    "freeze_on_exhaustion": true,
+    "freeze_on_fast_burn": true,
+    "warning_remaining_budget_pct": 25.0,
+    "allow_reliability_and_security_hotfixes": true,
+    "resume_requires_postmortem_and_budget_recovery": true
+  }
+}

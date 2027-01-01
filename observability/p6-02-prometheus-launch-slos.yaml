@@ -1,0 +1,98 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ev-pnc-p6-02-launch-slos
+  labels:
+    app.kubernetes.io/part-of: ev-pnc
+    role: alert-rules
+spec:
+  groups:
+    - name: ev-pnc.launch-slos.rules
+      interval: 30s
+      rules:
+        - record: slo:session_start_error_ratio:rate5m
+          expr: sum(rate(evpnc_session_start_failures_total[5m])) / clamp_min(sum(rate(evpnc_session_start_requests_total[5m])), 1)
+        - record: slo:session_start_error_ratio:rate1h
+          expr: sum(rate(evpnc_session_start_failures_total[1h])) / clamp_min(sum(rate(evpnc_session_start_requests_total[1h])), 1)
+        - record: slo:session_start_error_ratio:rate6h
+          expr: sum(rate(evpnc_session_start_failures_total[6h])) / clamp_min(sum(rate(evpnc_session_start_requests_total[6h])), 1)
+
+        - record: slo:auth_latency_violation_ratio:rate5m
+          expr: 1 - (sum(rate(evpnc_auth_request_duration_ms_bucket{le="150"}[5m])) / clamp_min(sum(rate(evpnc_auth_request_duration_ms_count[5m])), 1))
+        - record: slo:auth_latency_violation_ratio:rate1h
+          expr: 1 - (sum(rate(evpnc_auth_request_duration_ms_bucket{le="150"}[1h])) / clamp_min(sum(rate(evpnc_auth_request_duration_ms_count[1h])), 1))
+        - record: slo:auth_latency_violation_ratio:rate6h
+          expr: 1 - (sum(rate(evpnc_auth_request_duration_ms_bucket{le="150"}[6h])) / clamp_min(sum(rate(evpnc_auth_request_duration_ms_count[6h])), 1))
+
+        - record: slo:payment_error_ratio:rate5m
+          expr: sum(rate(evpnc_payment_failures_total[5m])) / clamp_min(sum(rate(evpnc_payment_requests_total[5m])), 1)
+        - record: slo:payment_error_ratio:rate1h
+          expr: sum(rate(evpnc_payment_failures_total[1h])) / clamp_min(sum(rate(evpnc_payment_requests_total[1h])), 1)
+        - record: slo:payment_error_ratio:rate6h
+          expr: sum(rate(evpnc_payment_failures_total[6h])) / clamp_min(sum(rate(evpnc_payment_requests_total[6h])), 1)
+
+        - alert: EVPnCSessionStartFastBurn
+          expr: slo:session_start_error_ratio:rate5m > (14.4 * 0.01) and slo:session_start_error_ratio:rate1h > (14.4 * 0.01)
+          for: 2m
+          labels:
+            severity: critical
+            slo_id: session_start_success
+            receiver: oncall-pager
+          annotations:
+            summary: "Charging session start error budget fast burn (>14.4x over 5m/1h)"
+            runbook: "runbooks/pilot-prod-oncall.md#2-failed-charging-starts-triage--recovery"
+
+        - alert: EVPnCSessionStartSlowBurn
+          expr: slo:session_start_error_ratio:rate1h > (3.0 * 0.01) and slo:session_start_error_ratio:rate6h > (3.0 * 0.01)
+          for: 15m
+          labels:
+            severity: warning
+            slo_id: session_start_success
+            receiver: oncall-ticket
+          annotations:
+            summary: "Charging session start error budget slow burn (>3x over 1h/6h)"
+            runbook: "runbooks/pilot-prod-oncall.md#2-failed-charging-starts-triage--recovery"
+
+        - alert: EVPnCAuthLatencyFastBurn
+          expr: slo:auth_latency_violation_ratio:rate5m > (14.4 * 0.005) and slo:auth_latency_violation_ratio:rate1h > (14.4 * 0.005)
+          for: 2m
+          labels:
+            severity: critical
+            slo_id: auth_latency_p99
+            receiver: oncall-pager
+          annotations:
+            summary: "Authorization latency (>150ms) error budget fast burn (>14.4x over 5m/1h)"
+            runbook: "runbooks/p6-02-error-budget-policy.md"
+
+        - alert: EVPnCAuthLatencySlowBurn
+          expr: slo:auth_latency_violation_ratio:rate1h > (3.0 * 0.005) and slo:auth_latency_violation_ratio:rate6h > (3.0 * 0.005)
+          for: 15m
+          labels:
+            severity: warning
+            slo_id: auth_latency_p99
+            receiver: oncall-ticket
+          annotations:
+            summary: "Authorization latency (>150ms) error budget slow burn (>3x over 1h/6h)"
+            runbook: "runbooks/p6-02-error-budget-policy.md"
+
+        - alert: EVPnCPaymentSuccessFastBurn
+          expr: slo:payment_error_ratio:rate5m > (14.4 * 0.005) and slo:payment_error_ratio:rate1h > (14.4 * 0.005)
+          for: 2m
+          labels:
+            severity: critical
+            slo_id: payment_success
+            receiver: oncall-pager
+          annotations:
+            summary: "Payment preauth/capture error budget fast burn (>14.4x over 5m/1h)"
+            runbook: "runbooks/pilot-prod-oncall.md#3-payment-failures-triage--recovery"
+
+        - alert: EVPnCPaymentSuccessSlowBurn
+          expr: slo:payment_error_ratio:rate1h > (3.0 * 0.005) and slo:payment_error_ratio:rate6h > (3.0 * 0.005)
+          for: 15m
+          labels:
+            severity: warning
+            slo_id: payment_success
+            receiver: oncall-ticket
+          annotations:
+            summary: "Payment preauth/capture error budget slow burn (>3x over 1h/6h)"
+            runbook: "runbooks/pilot-prod-oncall.md#3-payment-failures-triage--recovery"
