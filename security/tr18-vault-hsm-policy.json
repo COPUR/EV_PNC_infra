@@ -1,0 +1,175 @@
+{
+  "schema_version": "tr18.v1",
+  "control_id": "TR-18",
+  "card_id": "PLT-40",
+  "use_case_id": "UC-PLT-54",
+  "feature_set_id": "PLT-FS-05",
+  "feature_id": "PLT-F73",
+  "ci_redaction_suite": "T-GIREVE-12",
+  "workflow_id": "/plt/key-vault-hsm-secrets/platform-security-resilience/mvp-1/vault-partitions-log-redaction/v01/verify-vault-redaction",
+  "vault_uri_prefix": "vault://hsm-tr/partitions/",
+  "secret_bindings": [
+    {
+      "name": "gireve_pncp_client_credential",
+      "category": "pncp_client_secret",
+      "partition": "pncp_iop",
+      "hsm_backed": true,
+      "hsm_non_exportable": false,
+      "rotation_mode": "dual-slot-zero-downtime"
+    },
+    {
+      "name": "roaming_party_auth_material",
+      "category": "roaming_tokens",
+      "partition": "pncp_iop",
+      "hsm_backed": true,
+      "hsm_non_exportable": false,
+      "rotation_mode": "dual-slot-zero-downtime"
+    },
+    {
+      "name": "hubject_gireve_v2g_mtls_material",
+      "category": "mtls_private_key",
+      "partition": "hub_mtls",
+      "hsm_backed": true,
+      "hsm_non_exportable": true,
+      "rotation_mode": "csr-only-in-hsm"
+    },
+    {
+      "name": "gireve_opcp_oauth_credential",
+      "category": "opcp_oauth",
+      "partition": "opcp_oauth",
+      "hsm_backed": true,
+      "hsm_non_exportable": false,
+      "rotation_mode": "oauth2-short-lived-refresh"
+    },
+    {
+      "name": "driver_consent_signing_material",
+      "category": "consent_signing",
+      "partition": "consent",
+      "hsm_backed": true,
+      "hsm_non_exportable": true,
+      "rotation_mode": "isolated-consent-custody"
+    }
+  ],
+  "environments": {
+    "dev": {
+      "partitions": {
+        "pncp_iop": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-dev-pncp-iop",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "hub_mtls": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-dev-hub-mtls",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "opcp_oauth": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-dev-oauth-oidc",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "psp_secret": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-dev-psp",
+          "hsm_backed": true,
+          "allowed_workloads": ["payments-service"]
+        },
+        "consent": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-dev-consent",
+          "hsm_backed": true,
+          "isolated_domain": "consent",
+          "allowed_workloads": ["consent-decision", "consent-registry"]
+        }
+      }
+    },
+    "test": {
+      "partitions": {
+        "pncp_iop": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-test-pncp-iop",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "hub_mtls": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-test-hub-mtls",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "opcp_oauth": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-test-oauth-oidc",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "psp_secret": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-test-psp",
+          "hsm_backed": true,
+          "allowed_workloads": ["payments-service"]
+        },
+        "consent": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-test-consent",
+          "hsm_backed": true,
+          "isolated_domain": "consent",
+          "allowed_workloads": ["consent-decision", "consent-registry"]
+        }
+      }
+    },
+    "preprod": {
+      "partitions": {
+        "pncp_iop": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-preprod-pncp-iop",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "hub_mtls": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-preprod-hub-mtls",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "opcp_oauth": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-preprod-oauth-oidc",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "psp_secret": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-preprod-psp",
+          "hsm_backed": true,
+          "allowed_workloads": ["payments-service"]
+        },
+        "consent": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-preprod-consent",
+          "hsm_backed": true,
+          "isolated_domain": "consent",
+          "allowed_workloads": ["consent-decision", "consent-registry"]
+        }
+      }
+    },
+    "prod": {
+      "partitions": {
+        "pncp_iop": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-prod-pncp-iop",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "hub_mtls": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-prod-hub-mtls",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "opcp_oauth": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-prod-oauth-oidc",
+          "hsm_backed": true,
+          "allowed_workloads": ["hub-gateway", "ocpi-emsp"]
+        },
+        "psp_secret": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-prod-psp",
+          "hsm_backed": true,
+          "allowed_workloads": ["payments-service"]
+        },
+        "consent": {
+          "vault_uri": "vault://hsm-tr/partitions/ev-pnc-prod-consent",
+          "hsm_backed": true,
+          "isolated_domain": "consent",
+          "allowed_workloads": ["consent-decision", "consent-registry"]
+        }
+      }
+    }
+  }
+}

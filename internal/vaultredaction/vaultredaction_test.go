@@ -176,6 +176,83 @@ func TestPLT40PolicyFailClosedCases(t *testing.T) {
 			t.Fatal("expected missing policy file to fail closed")
 		}
 	})
+
+	t.Run("malformed JSON and invalid metadata or env manifest rejected", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		badJSON := filepath.Join(tmpDir, "bad.json")
+		if err := os.WriteFile(badJSON, []byte(`{"unknown_field":true}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := vaultredaction.LoadPolicy(badJSON); err == nil {
+			t.Fatal("expected unknown JSON field to fail closed")
+		}
+
+		for _, tc := range []struct {
+			name   string
+			mutate func(*vaultredaction.Policy)
+		}{
+			{"wrong control id", func(p *vaultredaction.Policy) { p.ControlID = "TR-99" }},
+			{"wrong prefix", func(p *vaultredaction.Policy) { p.VaultURIPrefix = "file:///etc/" }},
+			{"empty binding name", func(p *vaultredaction.Policy) { p.SecretBindings[0].Name = "" }},
+			{"non-hsm binding", func(p *vaultredaction.Policy) { p.SecretBindings[0].HSMBacked = false }},
+			{"consent binding wrong partition", func(p *vaultredaction.Policy) {
+				for i := range p.SecretBindings {
+					if p.SecretBindings[i].Category == "consent_signing" {
+						p.SecretBindings[i].Partition = "pncp_iop"
+					}
+				}
+			}},
+			{"non-consent binding in consent partition", func(p *vaultredaction.Policy) { p.SecretBindings[0].Partition = "consent" }},
+			{"missing environment", func(p *vaultredaction.Policy) { delete(p.Environments, "prod") }},
+			{"missing partition", func(p *vaultredaction.Policy) { delete(p.Environments["dev"].Partitions, "consent") }},
+			{"wrong env scope in URI", func(p *vaultredaction.Policy) {
+				part := p.Environments["dev"].Partitions["pncp_iop"]
+				part.VaultURI = "vault://hsm-tr/partitions/ev-pnc-prod-pncp-iop"
+				p.Environments["dev"].Partitions["pncp_iop"] = part
+			}},
+			{"partition not hsm backed", func(p *vaultredaction.Policy) {
+				part := p.Environments["dev"].Partitions["pncp_iop"]
+				part.HSMBacked = false
+				p.Environments["dev"].Partitions["pncp_iop"] = part
+			}},
+			{"empty allowed workloads", func(p *vaultredaction.Policy) {
+				part := p.Environments["dev"].Partitions["pncp_iop"]
+				part.AllowedWorkloads = nil
+				p.Environments["dev"].Partitions["pncp_iop"] = part
+			}},
+			{"consent workload on hub partition", func(p *vaultredaction.Policy) {
+				part := p.Environments["dev"].Partitions["pncp_iop"]
+				part.AllowedWorkloads = append(part.AllowedWorkloads, "consent-decision")
+				p.Environments["dev"].Partitions["pncp_iop"] = part
+			}},
+			{"consent isolated domain missing", func(p *vaultredaction.Policy) {
+				part := p.Environments["dev"].Partitions["consent"]
+				part.IsolatedDomain = ""
+				p.Environments["dev"].Partitions["consent"] = part
+			}},
+		} {
+			mut := base.Clone()
+			tc.mutate(&mut)
+			if err := vaultredaction.ValidatePolicy(mut); err == nil {
+				t.Errorf("%s: expected ValidatePolicy to fail closed", tc.name)
+			}
+		}
+
+		// ValidateRepoEnvManifests fail-closed cases on synthetic root.
+		if err := vaultredaction.ValidateRepoEnvManifests(tmpDir, base); err == nil {
+			t.Fatal("expected missing envs directory to fail closed")
+		}
+		devDir := filepath.Join(tmpDir, "envs", "dev")
+		if err := os.MkdirAll(devDir, 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(devDir, "vault-partitions.tf"), []byte(`locals { x = "plaintext-val" }`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := vaultredaction.ValidateRepoEnvManifests(tmpDir, base); err == nil {
+			t.Fatal("expected non-vault literal in vault-partitions.tf to fail closed")
+		}
+	})
 }
 
 func TestTGireve12LogRedaction(t *testing.T) {
