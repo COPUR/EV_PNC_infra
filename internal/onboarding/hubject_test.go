@@ -147,5 +147,26 @@ func TestPLT44THubject21FailClosedCases(t *testing.T) {
 		if _, err := onboarding.CrossCheckVaultAndEgress(tmp); err == nil {
 			t.Fatal("expected non-vault hub_mtls URI to fail closed")
 		}
+		if _, err := onboarding.ValidateHubjectOnboardingRunbook(filepath.Join(root, "runbooks", "hubject-onboarding.md"), tmp); err == nil {
+			t.Fatal("expected ValidateHubjectOnboardingRunbook to fail closed when env manifests fail cross-check")
+		}
+	})
+
+	t.Run("missing control token fails closed and RFC1918 examples allowed", func(t *testing.T) {
+		mut := strings.ReplaceAll(canonical, "X-Hubject-Signature", "X-Other")
+		if _, err := onboarding.ValidateRunbookMarkdown(mut); err == nil {
+			t.Fatal("expected missing X-Hubject-Signature token to fail closed")
+		}
+		withPrivateIPs := canonical + "\nLocal lab examples: 10.0.0.1, 172.16.0.1, 192.168.1.1, 169.254.1.1, 127.0.0.1\n"
+		if _, err := onboarding.ValidateRunbookMarkdown(withPrivateIPs); err != nil {
+			t.Fatalf("expected RFC1918/loopback/link-local IPv4s allowed, got: %v", err)
+		}
+		badRunbook := filepath.Join(t.TempDir(), "bad.md")
+		if err := os.WriteFile(badRunbook, []byte("# Empty\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := onboarding.ValidateHubjectOnboardingRunbook(badRunbook, root); err == nil {
+			t.Fatal("expected invalid runbook file to fail closed")
+		}
 	})
 }
