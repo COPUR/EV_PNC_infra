@@ -104,7 +104,9 @@ func TestPLT46FailClosedCases(t *testing.T) {
 			{"wrong env", func(s *pilotprod.Spec) { s.Environment = "preprod" }},
 			{"empty cluster", func(s *pilotprod.Spec) { s.Cluster.PrimaryName = "" }},
 			{"same primary and standby region", func(s *pilotprod.Spec) { s.Cluster.StandbyRegion = s.Cluster.PrimaryRegion }},
-			{"non-prod vault uri", func(s *pilotprod.Spec) { s.SecretPartitions["hub_mtls"] = "vault://hsm-tr/partitions/ev-pnc-preprod-hub-mtls" }},
+			{"non-prod vault uri", func(s *pilotprod.Spec) {
+				s.SecretPartitions["hub_mtls"] = "vault://hsm-tr/partitions/ev-pnc-preprod-hub-mtls"
+			}},
 			{"missing required partition", func(s *pilotprod.Spec) { delete(s.SecretPartitions, "psp_secret") }},
 			{"backup unencrypted", func(s *pilotprod.Spec) { s.BackupPolicy.Encrypted = false }},
 			{"rpo too high", func(s *pilotprod.Spec) { s.BackupPolicy.RPOMinutes = 60 }},
