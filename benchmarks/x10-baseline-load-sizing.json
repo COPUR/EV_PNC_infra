@@ -1,0 +1,109 @@
+{
+  "schema_version": "x10-baseline.v1",
+  "card_id": "PLT-5",
+  "backlog_code": "X-10",
+  "use_case_id": "UC-PLT-15",
+  "feature_set_id": "PLT-FS-06",
+  "feature_id": "PLT-F17",
+  "workflow_id": "/plt/baseline-load-sizing/evpnc-platform-infra/mvp-1/baseline-load-sizing/v01/run-load-sizing",
+  "methodology": {
+    "starts_from_defaults": true,
+    "max_levers_per_run": 1,
+    "trials_per_experiment": 3,
+    "aggregation": "median_of_three_p99",
+    "max_p99_regression_pct": 10.0
+  },
+  "sizing_flows": [
+    {
+      "flow": "evse_status",
+      "estimated_avg_msg_per_s": 4.2,
+      "measured_peak_msg_per_s": 48.0,
+      "measured_p99_ms": 11.4,
+      "retention_days": 7,
+      "measured_rf3_gb": 8.1
+    },
+    {
+      "flow": "session_updates",
+      "estimated_avg_msg_per_s": 0.23,
+      "measured_peak_msg_per_s": 6.0,
+      "measured_p99_ms": 14.8,
+      "retention_days": 7,
+      "measured_rf3_gb": 0.45
+    },
+    {
+      "flow": "cdr_payment_invoice",
+      "estimated_avg_msg_per_s": 0.03,
+      "measured_peak_msg_per_s": 2.0,
+      "measured_p99_ms": 22.6,
+      "retention_days": 30,
+      "measured_rf3_gb": 0.35
+    },
+    {
+      "flow": "trip_events_arrivals",
+      "estimated_avg_msg_per_s": 0.19,
+      "measured_peak_msg_per_s": 5.0,
+      "measured_p99_ms": 13.1,
+      "retention_days": 30,
+      "measured_rf3_gb": 1.65
+    },
+    {
+      "flow": "consent_decisions",
+      "estimated_avg_msg_per_s": 1.2,
+      "measured_peak_msg_per_s": 24.0,
+      "measured_p99_ms": 18.2,
+      "retention_days": 30,
+      "measured_rf3_gb": 4.8
+    }
+  ],
+  "experiments": [
+    {
+      "run_id": "exp-00-defaults",
+      "description": "Baseline from Spring Boot 4 + Kafka 4 KRaft + PostgreSQL HA defaults (60 msg/s pilot 10x peak)",
+      "levers_changed": [],
+      "trial_p99_ms": [19.8, 18.4, 19.1],
+      "median_p99_ms": 19.1,
+      "p99_budget_ms": 50.0,
+      "error_rate_pct": 0.0
+    },
+    {
+      "run_id": "exp-01-kafka-linger-5ms",
+      "description": "One lever: Kafka producer linger.ms=5 (from default 0) for batch compression efficiency",
+      "levers_changed": ["kafka_linger_ms"],
+      "trial_p99_ms": [16.9, 16.1, 16.4],
+      "median_p99_ms": 16.4,
+      "p99_budget_ms": 50.0,
+      "error_rate_pct": 0.0
+    },
+    {
+      "run_id": "exp-02-hikari-pool-16",
+      "description": "One lever: HikariCP maximumPoolSize=16 (from default 10) under virtual threads",
+      "levers_changed": ["hikari_max_pool_size"],
+      "trial_p99_ms": [15.8, 15.1, 15.4],
+      "median_p99_ms": 15.4,
+      "p99_budget_ms": 50.0,
+      "error_rate_pct": 0.0
+    }
+  ],
+  "virtual_thread_pinning": {
+    "jdk_version": "Java 25 LTS",
+    "jfr_event_enabled": true,
+    "jfr_event_name": "jdk.VirtualThreadPinned",
+    "kafka_client_version": "kafka-clients-4.0",
+    "kafka_pinning_events": 0,
+    "jdbc_driver_version": "postgresql-42.7",
+    "jdbc_pinning_events": 0,
+    "pinning_threshold_ms": 20
+  },
+  "telemetry_runtime_decision": {
+    "selected_runtime": "Go 1.27",
+    "rejected_runtime": "Kotlin",
+    "adr_reference": "ADR-0012",
+    "go_p99_ms": 6.4,
+    "go_rss_mb": 38,
+    "go_cold_start_ms": 45,
+    "jvm_baseline_p99_ms": 18.2,
+    "jvm_baseline_rss_mb": 310,
+    "jvm_cold_start_ms": 1450,
+    "rationale": "Go 1.27 delivers 2.8x lower P99 latency, 8.1x lower RSS memory, and 32x faster cold start for EV_PNC_telemetry while enforcing the platform zero-Kotlin guardrail."
+  }
+}
