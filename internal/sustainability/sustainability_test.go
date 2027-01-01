@@ -168,6 +168,45 @@ func TestPLT6FailClosedCases(t *testing.T) {
 		if err := sustainability.ValidatePolicy(noSUS); err == nil {
 			t.Fatal("expected missing SUS01-BP01 practice ID to fail closed")
 		}
+
+		noUID := base
+		noUID.DashboardUID = ""
+		if err := sustainability.ValidatePolicy(noUID); err == nil {
+			t.Fatal("expected missing DashboardUID to fail closed")
+		}
+
+		dupSvc := base
+		dupSvc.Services = append(append([]sustainability.ServiceDashboardSpec(nil), base.Services...), base.Services[0])
+		if err := sustainability.ValidatePolicy(dupSvc); err == nil {
+			t.Fatal("expected duplicate service to fail closed")
+		}
+
+		badPanel := base
+		badPanel.Services = append([]sustainability.ServiceDashboardSpec(nil), base.Services...)
+		badPanel.Services[0].CPUMetricPanel = "wrong_metric"
+		if err := sustainability.ValidatePolicy(badPanel); err == nil {
+			t.Fatal("expected wrong CPU metric panel to fail closed")
+		}
+
+		badWin := base
+		badWin.Environments = append([]sustainability.EnvironmentScaleRule(nil), base.Environments...)
+		badWin.Environments[0].TestWindowStartHourUTC3 = 20
+		badWin.Environments[0].TestWindowEndHourUTC3 = 8
+		if err := sustainability.ValidatePolicy(badWin); err == nil {
+			t.Fatal("expected inverted test window hours to fail closed")
+		}
+
+		noPreprod := base
+		noPreprod.Environments = []sustainability.EnvironmentScaleRule{base.Environments[3]}
+		if err := sustainability.ValidatePolicy(noPreprod); err == nil {
+			t.Fatal("expected missing preprod environment to fail closed")
+		}
+
+		noDisc := base
+		noDisc.ProviderSelection.RequiredDisclosures = []string{"annual_pue"}
+		if err := sustainability.ValidatePolicy(noDisc); err == nil {
+			t.Fatal("expected missing required SUS01-BP01 disclosures to fail closed")
+		}
 	})
 
 	t.Run("invalid ComputeProxyMetrics and EvaluateReplicaTarget inputs fail closed", func(t *testing.T) {
