@@ -1,0 +1,38 @@
+# Prometheus ServiceMonitor & Per-Service Scrape Baseline (P1-03 / PLT-34 / UC-PLT-35)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ev-pnc-services-scrape
+  namespace: ev-pnc-observability
+  labels:
+    app.kubernetes.io/part-of: ev-pnc-platform
+    topology.kubernetes.io/region: tr-istanbul-1
+spec:
+  namespaceSelector:
+    matchNames:
+      - ev-pnc-dev
+      - ev-pnc-test
+      - ev-pnc-preprod
+      - ev-pnc-prod
+  selector:
+    matchLabels:
+      ev-pnc.io/metrics: enabled
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s
+      scrapeTimeout: 10s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_name]
+          targetLabel: service
+        - sourceLabels: [__meta_kubernetes_namespace]
+          targetLabel: env
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_name]
+          targetLabel: service
+        - sourceLabels: [__meta_kubernetes_namespace]
+          targetLabel: env

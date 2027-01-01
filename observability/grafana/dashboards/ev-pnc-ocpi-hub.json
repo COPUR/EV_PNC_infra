@@ -1,0 +1,45 @@
+{
+  "uid": "ev-pnc-ocpi-hub",
+  "title": "EV_PNC OCPI eMSP & Hub Gateway Roaming Telemetry",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["ev-pnc", "ocpi", "hub-gateway", "tr-istanbul-1"],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "custom",
+        "query": "ocpi-emsp,hub-gateway",
+        "current": { "text": "hub-gateway", "value": "hub-gateway" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "OCPI Roaming Session Latency P95/P99 ($service)",
+      "targets": [
+        {
+          "legendFormat": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(ev_pnc_ocpi_session_duration_seconds_bucket{service=\"$service\"}[5m])))"
+        },
+        {
+          "legendFormat": "P99",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(ev_pnc_ocpi_session_duration_seconds_bucket{service=\"$service\"}[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Kafka Consumer Lag — $service",
+      "targets": [
+        {
+          "expr": "max by (topic, consumergroup) (kafka_consumergroup_lag{service=\"$service\"})"
+        }
+      ]
+    }
+  ]
+}

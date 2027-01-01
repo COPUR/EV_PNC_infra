@@ -1,0 +1,39 @@
+# KVKK-Compliant Log Retention & In-Country Residency Policy (P1-03 / PLT-34 / UC-PLT-35)
+# Turkish Personal Data Protection Law (KVKK Law No. 6698) & Law No. 5651 alignment.
+apiVersion: ev-pnc.io/v1
+kind: LogRetentionPolicy
+metadata:
+  name: ev-pnc-kvkk-log-retention
+  labels:
+    compliance.ev-pnc.io/regime: kvkk-6698
+    topology.kubernetes.io/region: tr-istanbul-1
+spec:
+  residency:
+    primary_region: tr-istanbul-1
+    standby_region: tr-ankara-1
+    cross_border_log_export_allowed: false
+  erasure:
+    automated_erasure_enabled: true
+    allow_indefinite_retention: false
+    erasure_basis: KVKK-Article-7
+  pii_redaction_fields:
+    - tckn
+    - iban
+    - email
+    - phone
+    - pan
+    - emaid
+  retention_tiers:
+    application_logs:
+      retention: 90d
+      storage_class: tr-hot-warm-encrypted
+      pii_redacted: true
+    security_and_access_audit_logs:
+      retention: 730d
+      storage_class: tr-worm-object-lock
+      statutory_basis: Law-5651-and-KVKK-Article-12
+    consent_and_billing_audit_logs:
+      retention: 3650d
+      storage_class: tr-worm-object-lock
+      kms_partition_ref: vault://hsm-tr/partitions/ev-pnc-prod-audit
+      statutory_basis: Turkish-Commercial-and-Tax-Code

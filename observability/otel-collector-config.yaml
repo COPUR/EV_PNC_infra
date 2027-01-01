@@ -1,0 +1,69 @@
+# OpenTelemetry Collector Baseline (P1-03 / PLT-34 / UC-PLT-35)
+# WorkflowIdPattern: /plt/observability-baseline/evpnc-platform-infra/mvp-1/otel-prometheus-kvkk-logs/v01/verify-observability-stack
+# Binds strictly to pod-local / private interface (wildcard all-interface binds are forbidden).
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+  batch:
+    send_batch_size: 1024
+    timeout: 5s
+  resource/turkey:
+    attributes:
+      - key: cloud.region
+        value: tr-istanbul-1
+        action: upsert
+      - key: evpnc.standby_region
+        value: tr-ankara-1
+        action: upsert
+  attributes/kvkk_redact:
+    actions:
+      - key: enduser.id
+        action: hash
+      - key: evpnc.tckn
+        action: delete
+      - key: evpnc.iban
+        action: delete
+      - key: evpnc.email
+        action: delete
+      - key: evpnc.phone
+        action: delete
+      - key: evpnc.pan
+        action: delete
+      - key: http.request.header.authorization
+        action: delete
+
+exporters:
+  otlp/tempo_tr:
+    endpoint: tempo-distributor.ev-pnc-observability.svc.cluster.local:4317
+    tls:
+      insecure: false
+  prometheus:
+    endpoint: 127.0.0.1:8889
+    namespace: ev_pnc
+    resource_to_telemetry_conversion:
+      enabled: true
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/turkey, attributes/kvkk_redact, batch]
+      exporters: [otlp/tempo_tr]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/turkey, batch]
+      exporters: [prometheus]
