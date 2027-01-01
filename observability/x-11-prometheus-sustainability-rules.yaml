@@ -1,0 +1,35 @@
+# X-11 / PLT-6: Prometheus recording & alerting rules for per-service sustainability proxy metrics
+# Normalized per 1,000 charging sessions: CPU-seconds and GB stored.
+groups:
+  - name: evpnc-x11-sustainability-proxy-metrics
+    interval: 60s
+    rules:
+      - record: evpnc:charging_sessions_completed:increase24h
+        expr: clamp_min(sum(increase(evpnc_charging_sessions_completed_total[24h])), 1)
+
+      - record: evpnc:service_cpu_seconds_per_1k_sessions:rate24h
+        expr: |
+          (
+            sum by (service, environment) (increase(container_cpu_usage_seconds_total{namespace=~"evpnc-.*", container!=""}[24h]))
+            / on() group_left() evpnc:charging_sessions_completed:increase24h
+          ) * 1000
+
+      - record: evpnc:service_gb_stored_per_1k_sessions:avg24h
+        expr: |
+          (
+            (sum by (service, environment) (avg_over_time(evpnc_service_storage_used_bytes[24h])) / (1024 * 1024 * 1024))
+            / on() group_left() evpnc:charging_sessions_completed:increase24h
+          ) * 1000
+
+      - alert: EVPnCNonProdIdlePodLeakOutsideTestWindow
+        expr: |
+          sum by (environment, service) (kube_deployment_status_replicas{environment=~"dev|test|preprod"}) > 0
+          and on(environment) (evpnc_test_window_active == 0)
+        for: 15m
+        labels:
+          severity: ticket
+          control: X-11
+          card: PLT-6
+        annotations:
+          summary: "Non-production deployment running replicas outside active test window (X-11)"
+          runbook: "runbooks/x-11-sustainability-provider-selection.md"

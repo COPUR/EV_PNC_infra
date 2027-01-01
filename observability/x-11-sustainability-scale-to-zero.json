@@ -1,0 +1,110 @@
+{
+  "card_id": "PLT-6",
+  "control_id": "X-11",
+  "use_case_id": "UC-PLT-16",
+  "feature_id": "PLT-F18",
+  "workflow_id": "/plt/sustainability-metrics/evpnc-platform-infra/mvp-1/nonprod-scale-to-zero/v01/scale-nonprod-to-zero",
+  "dashboard_uid": "evpnc-x11-sustainability-per-service",
+  "services": [
+    {
+      "service": "ocpi-emsp",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"ocpi-emsp\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"ocpi-emsp\"}",
+      "max_cpu_seconds_per_1k_sessions": 45.0,
+      "max_gb_stored_per_1k_sessions": 0.35
+    },
+    {
+      "service": "hub-gateway",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"hub-gateway\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"hub-gateway\"}",
+      "max_cpu_seconds_per_1k_sessions": 60.0,
+      "max_gb_stored_per_1k_sessions": 0.25
+    },
+    {
+      "service": "payments",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"payments\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"payments\"}",
+      "max_cpu_seconds_per_1k_sessions": 50.0,
+      "max_gb_stored_per_1k_sessions": 0.40
+    },
+    {
+      "service": "invoicing",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"invoicing\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"invoicing\"}",
+      "max_cpu_seconds_per_1k_sessions": 40.0,
+      "max_gb_stored_per_1k_sessions": 0.60
+    },
+    {
+      "service": "planner",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"planner\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"planner\"}",
+      "max_cpu_seconds_per_1k_sessions": 30.0,
+      "max_gb_stored_per_1k_sessions": 0.15
+    },
+    {
+      "service": "telemetry",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"telemetry\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"telemetry\"}",
+      "max_cpu_seconds_per_1k_sessions": 35.0,
+      "max_gb_stored_per_1k_sessions": 0.80
+    },
+    {
+      "service": "consent-decision",
+      "cpu_metric_panel": "evpnc:service_cpu_seconds_per_1k_sessions:rate24h{service=\"consent-decision\"}",
+      "storage_metric_panel": "evpnc:service_gb_stored_per_1k_sessions:avg24h{service=\"consent-decision\"}",
+      "max_cpu_seconds_per_1k_sessions": 25.0,
+      "max_gb_stored_per_1k_sessions": 0.20
+    }
+  ],
+  "environments": [
+    {
+      "environment": "dev",
+      "scale_to_zero_enabled": true,
+      "active_replicas": 1,
+      "idle_replicas": 0,
+      "test_window_weekdays": [1, 2, 3, 4, 5],
+      "test_window_start_hour_utc3": 8,
+      "test_window_end_hour_utc3": 19,
+      "cronjob_name": "nonprod-idle-scale-to-zero"
+    },
+    {
+      "environment": "test",
+      "scale_to_zero_enabled": true,
+      "active_replicas": 1,
+      "idle_replicas": 0,
+      "test_window_weekdays": [1, 2, 3, 4, 5],
+      "test_window_start_hour_utc3": 8,
+      "test_window_end_hour_utc3": 20,
+      "cronjob_name": "nonprod-idle-scale-to-zero"
+    },
+    {
+      "environment": "preprod",
+      "scale_to_zero_enabled": true,
+      "active_replicas": 2,
+      "idle_replicas": 0,
+      "test_window_weekdays": [1, 2, 3, 4, 5],
+      "test_window_start_hour_utc3": 8,
+      "test_window_end_hour_utc3": 20,
+      "cronjob_name": "preprod-idle-scale-to-zero"
+    },
+    {
+      "environment": "prod",
+      "scale_to_zero_enabled": false,
+      "active_replicas": 3,
+      "idle_replicas": 3,
+      "test_window_weekdays": [],
+      "test_window_start_hour_utc3": 0,
+      "test_window_end_hour_utc3": 24,
+      "cronjob_name": ""
+    }
+  ],
+  "provider_selection": {
+    "practice_id": "SUS01-BP01",
+    "required_disclosures": [
+      "annual_pue",
+      "renewable_energy_share_pct",
+      "grid_carbon_intensity_gco2e_per_kwh",
+      "scope2_and_scope3_customer_emissions_report"
+    ]
+  }
+}
