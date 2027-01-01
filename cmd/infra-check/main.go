@@ -62,6 +62,7 @@ func validate(root string) []string {
 			}
 		}
 	}
+	errs = append(errs, validateObservabilityBaseline(root)...)
 	return errs
 }
 

@@ -1,0 +1,61 @@
+{
+  "uid": "ev-pnc-service-overview",
+  "title": "EV_PNC Per-Service Golden Signals & OTel Traces",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["ev-pnc", "prometheus", "opentelemetry", "tr-istanbul-1"],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "custom",
+        "query": "ocpi-emsp,hub-gateway,consent-registry,consent-decision,telemetry,payments,invoicing",
+        "current": { "text": "ocpi-emsp", "value": "ocpi-emsp" }
+      },
+      {
+        "name": "env",
+        "type": "custom",
+        "query": "ev-pnc-dev,ev-pnc-test,ev-pnc-preprod,ev-pnc-prod",
+        "current": { "text": "ev-pnc-dev", "value": "ev-pnc-dev" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request Rate (RPS) — $service",
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_count{service=\"$service\",env=\"$env\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "5xx Error Rate (%) — $service",
+      "targets": [
+        {
+          "expr": "100 * sum(rate(http_server_requests_seconds_count{service=\"$service\",env=\"$env\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{service=\"$service\",env=\"$env\"}[5m])), 1)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Latency P95 & P99 (s) — $service",
+      "targets": [
+        {
+          "legendFormat": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{service=\"$service\",env=\"$env\"}[5m])))"
+        },
+        {
+          "legendFormat": "P99",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{service=\"$service\",env=\"$env\"}[5m])))"
+        }
+      ]
+    }
+  ]
+}

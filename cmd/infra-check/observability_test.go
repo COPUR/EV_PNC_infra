@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -86,5 +87,30 @@ func TestObservabilityBaselineFailsClosedOnViolations(t *testing.T) {
 		if !strings.Contains(joined, want) {
 			t.Fatalf("expected error mentioning %q, got:\n%s", want, joined)
 		}
+	}
+}
+
+func TestIPGuardrailAndObservabilityBranches(t *testing.T) {
+	for _, tc := range []struct {
+		ip      string
+		allowed bool
+	}{
+		{"10.50.0.1", true},
+		{"127.0.0.1", true},
+		{"172.16.0.1", true},
+		{"192.168.1.1", true},
+		{"169.254.169.254", true},
+		{"2001:db8::1", true},
+		{"8.8.8.8", false},
+	} {
+		if got := isAllowedIP(netip.MustParseAddr(tc.ip)); got != tc.allowed {
+			t.Fatalf("isAllowedIP(%s) = %v, want %v", tc.ip, got, tc.allowed)
+		}
+	}
+	tmp := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(tmp, "envs", "dev"), 0o755)
+	_ = os.WriteFile(filepath.Join(tmp, "envs", "dev", "main.tf"), []byte(`cidr = "8.8.8.8/32"`), 0o644)
+	if errs := validate(tmp); !strings.Contains(strings.Join(errs, "\n"), "non-RFC1918/loopback IPv4") {
+		t.Fatalf("expected non-RFC1918 error, got: %v", errs)
 	}
 }
